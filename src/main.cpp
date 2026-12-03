@@ -6,7 +6,7 @@
 
 int main()
 {
-    std::string file { "Tetris [Fran Dachille, 1991].ch8" };
+    std::string file { "" }; /* insert ROM file here (e.g. my-awasome-game.ch8) */
     std::string soundPath { "media/beep.wav" };
     Uint32 pixelOn { 0x00FFB000 };
     Uint32 pixelOff { 0x00B37700 };
@@ -19,7 +19,8 @@ int main()
 
     else
     {
-        Graphic::Window window { "CHIP-8", 1280, 640};
+        Graphic::Window window {};
+        window.create("CHIP-8", 1280, 640);
         Graphic::Renderer renderer {};
         renderer.create(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
@@ -66,7 +67,12 @@ int main()
 
             for (int i {}; i < 10; ++i)
             {
-                chip.cycle();
+                if (!chip.cycle())
+                {
+                    running = false;
+                    std::cerr << "Shut emulator down\n";
+                    break;
+                }
             }
 
             if (!beeping && chip.getSoundTimer())
