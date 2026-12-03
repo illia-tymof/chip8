@@ -17,8 +17,8 @@ bool Chip8::displayxyn(std::uint8_t& Vx, std::uint8_t& Vy, std::uint16_t n)
         sprite.push_back(RAM[i]);
     }
 
-    std::uint8_t pixelX { Vx % displayW };
-    std::uint8_t pixelY { Vy % displayH };
+    std::uint8_t pixelX { static_cast<std::uint8_t>(Vx % displayW) };
+    std::uint8_t pixelY { static_cast<std::uint8_t>(Vy % displayH) };
 
     for (std::size_t sy {}; sy < sprite.size(); ++sy)
     {
@@ -74,7 +74,7 @@ bool Chip8::loadROM(const std::string& path)
 
     auto size { file.tellg() };
 
-    if (size < 0 || size > RAM.size() - s_romAdress)
+    if (size < 0 || static_cast<std::size_t>(size) > RAM.size() - s_romAdress)
     {
         std::cerr << "Too big ROM\n";
         return false;
@@ -93,7 +93,7 @@ bool Chip8::loadROM(const std::string& path)
 bool Chip8::cycle()
 {
     bool succeed { true };
-    if (PC + 1 >= RAM.size())
+    if (static_cast<std::size_t>(PC + 1) >= RAM.size())
     {
         std::cerr << "PC overflow\n";
         succeed = false;
@@ -238,7 +238,7 @@ bool Chip8::cycle()
         case 0x6: /* SHR Vx {, Vy} */
         {
             Vx = Vy;
-            bool carry { Vx & 0x0001 };
+            bool carry { static_cast<bool>(Vx & 0x0001) };
             Vx /= 2;
             VF = carry;
             break;
@@ -255,7 +255,7 @@ bool Chip8::cycle()
         case 0xE: /* SHL Vx {, Vy} */
         {
             Vx = Vy;
-            bool carry { Vx >> 7 };
+            bool carry { static_cast<bool>(Vx >> 7) };
             Vx *= 2;
             VF = carry;
             break;
@@ -342,7 +342,7 @@ bool Chip8::cycle()
             break;
 
         case 0x33: /* LD B, Vx */
-            if (I + 2 >= RAM.size())
+            if (static_cast<std::size_t>(I + 2) >= RAM.size())
             {
                 std::cerr << "I (" << I << ") is too big for 0xF.33 operation\n";
                 succeed = false;
